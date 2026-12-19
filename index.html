@@ -1,0 +1,953 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>دامة 8×8 — أعلام ورموز</title>
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#1e293b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #334155;
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --light-sq: #e2c799;
+      --dark-sq: #6b4423;
+      --accent: #f59e0b;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at top, #1e293b, var(--bg));
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    header {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--panel);
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .brand { display: flex; align-items: center; gap: 10px; }
+
+    .brand-logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      object-fit: cover;
+      background: #090d16;
+      flex-shrink: 0;
+    }
+
+    h1 { margin: 0; font-size: 1rem; font-weight: 700; }
+
+    .controls { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    button, select {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 10px;
+      padding: 7px 11px;
+      font-size: 0.86rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    button:hover:not(:disabled), select:hover { filter: brightness(1.08); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .toolbar {
+      width: 100%;
+      max-width: 680px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px 16px;
+      background: rgba(30, 41, 59, 0.85);
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.08);
+      font-size: 0.88rem;
+    }
+
+    .picker-group { display: flex; align-items: center; gap: 6px; }
+
+    .scoreboard {
+      width: 100%;
+      max-width: 680px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: center;
+    }
+
+    @media (max-width: 600px) {
+      .scoreboard { grid-template-columns: 1fr; }
+    }
+
+    .player-card {
+      background: var(--panel);
+      border: 2px solid transparent;
+      border-radius: 12px;
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .player-card.active {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .player-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+
+    .mini-token {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 2px solid rgba(255,255,255,0.35);
+    }
+
+    .mini-token svg { width: 100%; height: 100%; display: block; }
+
+    .player-meta { line-height: 1.25; }
+    .player-name { font-weight: 700; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .player-count { color: var(--muted); font-size: 0.76rem; }
+
+    .score-box { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+
+    .score-val {
+      min-width: 24px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.98rem;
+      color: var(--accent);
+    }
+
+    .mini-btn {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .status-pill {
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-align: center;
+    }
+
+    .board-wrap {
+      width: min(94vw, 560px);
+      aspect-ratio: 1 / 1;
+      padding: 10px;
+      background: #2b180b;
+      border-radius: 18px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+      border: 2px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .board {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      grid-template-rows: repeat(8, 1fr);
+      border-radius: 10px;
+      overflow: hidden;
+      touch-action: manipulation;
+    }
+
+    .sq {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .sq.light { background: var(--light-sq); }
+    .sq.dark { background: var(--dark-sq); }
+
+    .sq.last-move { box-shadow: inset 0 0 0 3px rgba(245, 158, 11, 0.72); }
+
+    .sq.valid-move::after {
+      content: "";
+      width: 30%;
+      height: 30%;
+      border-radius: 50%;
+      background: rgba(34, 197, 94, 0.8);
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.45);
+    }
+
+    .sq.valid-capture::after {
+      content: "";
+      width: 78%;
+      height: 78%;
+      border-radius: 50%;
+      border: 4px solid #ef4444;
+      background: rgba(239, 68, 68, 0.22);
+    }
+
+    .piece {
+      width: 82%;
+      height: 82%;
+      border-radius: 50%;
+      position: relative;
+      overflow: hidden;
+      border: 3px solid rgba(255,255,255,0.75);
+      box-shadow: 0 5px 10px rgba(0,0,0,0.45), inset 0 2px 4px rgba(255,255,255,0.35);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .piece svg { width: 100%; height: 100%; display: block; }
+
+    .piece.forced {
+      box-shadow: 0 0 0 3px #ef4444, 0 0 14px rgba(239, 68, 68, 0.85);
+      animation: pulse 1.1s infinite alternate;
+    }
+
+    .piece.selected {
+      transform: scale(1.08);
+      box-shadow: 0 0 0 4px var(--accent), 0 8px 18px rgba(0,0,0,0.55);
+    }
+
+    .piece.king {
+      border-color: #facc15;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.85), 0 6px 14px rgba(0,0,0,0.55);
+    }
+
+    .crown {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      font-size: clamp(14px, 3.2vw, 26px);
+      color: #fef08a;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.95);
+    }
+
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.05); }
+    }
+
+    .note {
+      max-width: 680px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      text-align: center;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img class="brand-logo" src="./icon.png" alt="شعار دامة 8×8" onerror="this.style.display='none'" />
+      <h1>دامة 8×8 — ثنائي (أكل إجباري • بدون نفخ)</h1>
+    </div>
+    <div class="controls">
+      <button id="btn-undo" type="button" disabled>تراجع</button>
+      <button id="btn-reset-scores" type="button">تصفير النتيجة</button>
+      <button id="btn-sound" type="button">الصوت: تشغيل</button>
+      <button id="btn-restart" type="button">مباراة جديدة</button>
+    </div>
+  </header>
+
+  <div class="toolbar" aria-label="إعدادات الشعارات والمزامنة">
+    <div class="picker-group">
+      <strong>اللاعب 1 (أسفل):</strong>
+      <select id="flag-p1" aria-label="اختر شعار اللاعب 1">
+        <option value="morocco">المغرب</option>
+        <option value="algeria">الجزائر</option>
+        <option value="amazigh">رمز الأمازيغ</option>
+      </select>
+    </div>
+    <div class="picker-group">
+      <strong>اللاعب 2 (أعلى):</strong>
+      <select id="flag-p2" aria-label="اختر شعار اللاعب 2">
+        <option value="algeria">الجزائر</option>
+        <option value="morocco">المغرب</option>
+        <option value="amazigh">رمز الأمازيغ</option>
+      </select>
+    </div>
+    <button id="btn-copy-link" type="button">نسخ رابط الغرفة</button>
+    <span id="room-badge" style="color:var(--muted);font-size:0.8rem;"></span>
+  </div>
+
+  <div class="scoreboard">
+    <div id="card-1" class="player-card active">
+      <div class="player-left">
+        <div id="mini-1" class="mini-token"></div>
+        <div class="player-meta">
+          <div id="name-1" class="player-name">اللاعب 1</div>
+          <div id="count-1" class="player-count">القطع: 12</div>
+        </div>
+      </div>
+      <div class="score-box">
+        <button id="p1-minus" class="mini-btn" type="button" aria-label="إنقاص نتيجة اللاعب 1">−</button>
+        <span id="score-1" class="score-val">0</span>
+        <button id="p1-plus" class="mini-btn" type="button" aria-label="زيادة نتيجة اللاعب 1">+</button>
+      </div>
+    </div>
+
+    <div id="status" class="status-pill">دور اللاعب 1</div>
+
+    <div id="card-2" class="player-card">
+      <div class="player-left">
+        <div id="mini-2" class="mini-token"></div>
+        <div class="player-meta">
+          <div id="name-2" class="player-name">اللاعب 2</div>
+          <div id="count-2" class="player-count">القطع: 12</div>
+        </div>
+      </div>
+      <div class="score-box">
+        <button id="p2-minus" class="mini-btn" type="button" aria-label="إنقاص نتيجة اللاعب 2">−</button>
+        <span id="score-2" class="score-val">0</span>
+        <button id="p2-plus" class="mini-btn" type="button" aria-label="زيادة نتيجة اللاعب 2">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="board-wrap">
+    <div id="board" class="board" role="grid" aria-label="رقعة الدامة"></div>
+  </div>
+
+  <div class="note">
+    البيدق العادي يتحرك ويأكل للأمام فقط • الملك يتحرك ويأكل قطرياً في جميع الاتجاهات • الأكل الإجباري مفعل مع إكمال السلسلة • حفظ تلقائي للنتيجة والرقعة.
+  </div>
+
+  <script>
+    const PIECE_THEMES = {
+      morocco: {
+        label: 'المغرب',
+        svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <rect width="100" height="100" fill="#c1272d"/>
+          <polygon points="50,18 59,47 88,47 65,65 74,93 50,75 26,93 35,65 12,47 41,47" fill="none" stroke="#006233" stroke-width="5.5" stroke-linejoin="round"/>
+        </svg>`
+      },
+      algeria: {
+        label: 'الجزائر',
+        svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <rect width="50" height="100" x="0" fill="#006233"/>
+          <rect width="50" height="100" x="50" fill="#ffffff"/>
+          <path d="M63,26 A27,27 0 1,0 63,74 A21.5,21.5 0 1,1 63,26 Z" fill="#d21034"/>
+          <polygon points="62,39 65,48 74,48 67,53 69,62 62,56 55,62 57,53 50,48 59,48" fill="#d21034"/>
+        </svg>`
+      },
+      amazigh: {
+        label: 'رمز الأمازيغ',
+        svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <rect width="100" height="33.34" y="0" fill="#0072ce"/>
+          <rect width="100" height="33.34" y="33.33" fill="#00853f"/>
+          <rect width="100" height="33.33" y="66.66" fill="#fcd116"/>
+          <path d="M50,21 L50,79 M33,35 L50,50 L67,35 M31,65 L69,65" stroke="#c1272d" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>`
+      }
+    };
+
+    const FLAG_STORAGE_KEY = 'dama_piece_themes_v1';
+    const SCORE_STORAGE_KEY = 'dama_match_scores_v1';
+    const SYNC_STORAGE_KEY = 'dama_sync_snapshot_v1';
+
+    function getRoomId() {
+      const params = new URLSearchParams(window.location.search);
+      let room = (params.get('room') || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+      if (!room) {
+        room = Math.random().toString(36).slice(2, 8).toUpperCase();
+        const url = new URL(window.location.href);
+        url.searchParams.set('room', room);
+        history.replaceState(null, '', url.toString());
+      }
+      return room;
+    }
+
+    const roomId = getRoomId();
+    const channel = ('BroadcastChannel' in window) ? new BroadcastChannel(`dama_room_${roomId}`) : null;
+
+    function loadPieceThemes() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(FLAG_STORAGE_KEY) || '{}');
+        return {
+          p1: PIECE_THEMES[saved.p1] ? saved.p1 : 'morocco',
+          p2: PIECE_THEMES[saved.p2] ? saved.p2 : 'algeria'
+        };
+      } catch {
+        return { p1: 'morocco', p2: 'algeria' };
+      }
+    }
+
+    function savePieceThemes(t) { localStorage.setItem(FLAG_STORAGE_KEY, JSON.stringify(t)); }
+
+    function loadScores() {
+      try {
+        const s = JSON.parse(localStorage.getItem(SCORE_STORAGE_KEY) || '{}');
+        return {
+          p1: Number.isFinite(s.p1) ? Math.max(0, s.p1) : 0,
+          p2: Number.isFinite(s.p2) ? Math.max(0, s.p2) : 0
+        };
+      } catch {
+        return { p1: 0, p2: 0 };
+      }
+    }
+
+    function saveScores(s) { localStorage.setItem(SCORE_STORAGE_KEY, JSON.stringify(s)); }
+
+    let themes = loadPieceThemes();
+    let scores = loadScores();
+    let soundEnabled = true;
+    let audioCtx = null;
+    let revision = 0;
+
+    function playTone(freq, duration = 0.09) {
+      if (!soundEnabled) return;
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch {}
+    }
+
+    function createInitialBoard() {
+      const board = Array.from({ length: 8 }, () => Array(8).fill(null));
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          if ((r + c) % 2 === 1) {
+            if (r < 3) board[r][c] = { player: 2, king: false };
+            if (r > 4) board[r][c] = { player: 1, king: false };
+          }
+        }
+      }
+      return board;
+    }
+
+    let state = {
+      board: createInitialBoard(),
+      turn: 1,
+      selected: null,
+      lockedPiece: null,
+      lastMove: null,
+      history: [],
+      gameOver: false
+    };
+
+    function broadcastSync() {
+      if (!channel) return;
+      channel.postMessage({
+        revision,
+        themes,
+        scores,
+        state: {
+          board: state.board,
+          turn: state.turn,
+          lockedPiece: state.lockedPiece,
+          lastMove: state.lastMove,
+          gameOver: state.gameOver
+        }
+      });
+    }
+
+    function persistSnapshot(notify = true) {
+      revision += 1;
+      try {
+        localStorage.setItem(SYNC_STORAGE_KEY, JSON.stringify({
+          revision,
+          state: {
+            board: state.board,
+            turn: state.turn,
+            lockedPiece: state.lockedPiece,
+            lastMove: state.lastMove,
+            history: state.history.slice(-25),
+            gameOver: state.gameOver
+          }
+        }));
+      } catch {}
+      if (notify) broadcastSync();
+    }
+
+    function restoreSnapshot() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(SYNC_STORAGE_KEY) || 'null');
+        if (!raw || !Array.isArray(raw.state?.board) || raw.state.board.length !== 8) return;
+        revision = Number(raw.revision) || 0;
+        state = {
+          board: raw.state.board,
+          turn: raw.state.turn === 2 ? 2 : 1,
+          selected: null,
+          lockedPiece: raw.state.lockedPiece || null,
+          lastMove: raw.state.lastMove || null,
+          history: Array.isArray(raw.state.history) ? raw.state.history : [],
+          gameOver: Boolean(raw.state.gameOver)
+        };
+      } catch {}
+    }
+
+    function cloneBoard(b) {
+      return b.map(row => row.map(cell => (cell ? { ...cell } : null)));
+    }
+
+    function inBounds(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
+
+    function getCapturesForPiece(board, r, c) {
+      const piece = board[r][c];
+      if (!piece) return [];
+      const dirs = piece.king
+        ? [[-1,-1], [-1,1], [1,-1], [1,1]]
+        : piece.player === 1 ? [[-1,-1], [-1,1]] : [[1,-1], [1,1]];
+
+      const moves = [];
+      for (const [dr, dc] of dirs) {
+        if (!piece.king) {
+          const mr = r + dr, mc = c + dc;
+          const tr = r + dr * 2, tc = c + dc * 2;
+          if (inBounds(tr, tc) && board[mr][mc] && board[mr][mc].player !== piece.player && !board[tr][tc]) {
+            moves.push({ from: [r, c], to: [tr, tc], capture: [mr, mc] });
+          }
+        } else {
+          let nr = r + dr, nc = c + dc, foundEnemy = null;
+          while (inBounds(nr, nc)) {
+            const cell = board[nr][nc];
+            if (!cell) {
+              if (foundEnemy) moves.push({ from: [r, c], to: [nr, nc], capture: foundEnemy });
+            } else {
+              if (cell.player === piece.player || foundEnemy) break;
+              foundEnemy = [nr, nc];
+            }
+            nr += dr; nc += dc;
+          }
+        }
+      }
+      return moves;
+    }
+
+    function getSimpleMovesForPiece(board, r, c) {
+      const piece = board[r][c];
+      if (!piece) return [];
+      const dirs = piece.king
+        ? [[-1,-1], [-1,1], [1,-1], [1,1]]
+        : piece.player === 1 ? [[-1,-1], [-1,1]] : [[1,-1], [1,1]];
+
+      const moves = [];
+      for (const [dr, dc] of dirs) {
+        if (!piece.king) {
+          const tr = r + dr, tc = c + dc;
+          if (inBounds(tr, tc) && !board[tr][tc]) moves.push({ from: [r, c], to: [tr, tc], capture: null });
+        } else {
+          let nr = r + dr, nc = c + dc;
+          while (inBounds(nr, nc) && !board[nr][nc]) {
+            moves.push({ from: [r, c], to: [nr, nc], capture: null });
+            nr += dr; nc += dc;
+          }
+        }
+      }
+      return moves;
+    }
+
+    function getMandatoryCaptures(board, player, lockedPiece) {
+      if (lockedPiece) return getCapturesForPiece(board, lockedPiece[0], lockedPiece[1]);
+      const all = [];
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          if (board[r][c]?.player === player) all.push(...getCapturesForPiece(board, r, c));
+        }
+      }
+      return all;
+    }
+
+    function getLegalMovesForPiece(r, c) {
+      if (state.gameOver) return [];
+      const piece = state.board[r][c];
+      if (!piece || piece.player !== state.turn) return [];
+      const mandatory = getMandatoryCaptures(state.board, state.turn, state.lockedPiece);
+      if (mandatory.length > 0) return mandatory.filter(m => m.from[0] === r && m.from[1] === c);
+      if (state.lockedPiece) return [];
+      return getSimpleMovesForPiece(state.board, r, c);
+    }
+
+    function hasAnyLegalMove(board, player) {
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          if (board[r][c]?.player === player) {
+            if (getCapturesForPiece(board, r, c).length > 0 || getSimpleMovesForPiece(board, r, c).length > 0) return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function countPieces(board, player) {
+      let n = 0;
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) if (board[r][c]?.player === player) n++;
+      return n;
+    }
+
+    function applyMove(move) {
+      state.history.push({
+        board: cloneBoard(state.board),
+        turn: state.turn,
+        lockedPiece: state.lockedPiece ? [...state.lockedPiece] : null,
+        lastMove: state.lastMove ? { from: [...state.lastMove.from], to: [...state.lastMove.to] } : null,
+        gameOver: state.gameOver
+      });
+
+      const [fr, fc] = move.from, [tr, tc] = move.to;
+      const piece = state.board[fr][fc];
+      state.board[fr][fc] = null;
+      state.board[tr][tc] = piece;
+      state.lastMove = { from: [fr, fc], to: [tr, tc] };
+
+      let captured = false;
+      if (move.capture) {
+        const [cr, cc] = move.capture;
+        state.board[cr][cc] = null;
+        captured = true;
+      }
+
+      let promoted = false;
+      if (!piece.king && ((piece.player === 1 && tr === 0) || (piece.player === 2 && tr === 7))) {
+        piece.king = true;
+        promoted = true;
+      }
+
+      if (captured && getCapturesForPiece(state.board, tr, tc).length > 0) {
+        state.lockedPiece = [tr, tc];
+        state.selected = [tr, tc];
+        playTone(620, 0.11);
+        persistSnapshot();
+        renderAll();
+        return;
+      }
+
+      state.lockedPiece = null;
+      state.selected = null;
+      state.turn = state.turn === 1 ? 2 : 1;
+      playTone(promoted ? 880 : captured ? 540 : 380, 0.1);
+
+      const opp = state.turn;
+      if (countPieces(state.board, opp) === 0 || !hasAnyLegalMove(state.board, opp)) state.gameOver = true;
+
+      persistSnapshot();
+      renderAll();
+    }
+
+    function onSquareClick(r, c) {
+      if (state.gameOver) return;
+      const legalForSelected = state.selected ? getLegalMovesForPiece(state.selected[0], state.selected[1]) : [];
+      const chosenMove = legalForSelected.find(m => m.to[0] === r && m.to[1] === c);
+      if (chosenMove) { applyMove(chosenMove); return; }
+      if (state.lockedPiece) return;
+
+      const piece = state.board[r][c];
+      if (piece && piece.player === state.turn && getLegalMovesForPiece(r, c).length > 0) {
+        state.selected = [r, c];
+        renderBoard();
+      }
+    }
+
+    function renderScoreboard() {
+      const p1 = PIECE_THEMES[themes.p1] || PIECE_THEMES.morocco;
+      const p2 = PIECE_THEMES[themes.p2] || PIECE_THEMES.algeria;
+
+      document.getElementById('mini-1').innerHTML = p1.svg;
+      document.getElementById('mini-2').innerHTML = p2.svg;
+      document.getElementById('name-1').textContent = `لاعب 1 (${p1.label})`;
+      document.getElementById('name-2').textContent = `لاعب 2 (${p2.label})`;
+      document.getElementById('count-1').textContent = `القطع: ${countPieces(state.board, 1)}`;
+      document.getElementById('count-2').textContent = `القطع: ${countPieces(state.board, 2)}`;
+      document.getElementById('score-1').textContent = scores.p1;
+      document.getElementById('score-2').textContent = scores.p2;
+
+      document.getElementById('card-1').classList.toggle('active', state.turn === 1 && !state.gameOver);
+      document.getElementById('card-2').classList.toggle('active', state.turn === 2 && !state.gameOver);
+
+      const statusEl = document.getElementById('status');
+      if (state.gameOver) {
+        const winner = state.turn === 1 ? 2 : 1;
+        statusEl.textContent = `فاز اللاعب ${winner} (${winner === 1 ? p1.label : p2.label})!`;
+      } else if (state.lockedPiece) {
+        statusEl.textContent = `أكمل السلسلة (لاعب ${state.turn})`;
+      } else {
+        const mandatory = getMandatoryCaptures(state.board, state.turn, null);
+        statusEl.textContent = mandatory.length > 0 ? `أكل إجباري — لاعب ${state.turn}` : `دور اللاعب ${state.turn}`;
+      }
+    }
+
+    function renderBoard() {
+      const boardEl = document.getElementById('board');
+      boardEl.innerHTML = '';
+
+      const mandatory = state.gameOver ? [] : getMandatoryCaptures(state.board, state.turn, state.lockedPiece);
+      const forcedSet = new Set(mandatory.map(m => `${m.from[0]},${m.from[1]}`));
+      const legalMoves = state.selected ? getLegalMovesForPiece(state.selected[0], state.selected[1]) : [];
+
+      for (let r = 0; r < 8; r++) {
+        for (let c = 0; c < 8; c++) {
+          const sq = document.createElement('div');
+          sq.className = `sq ${(r + c) % 2 === 1 ? 'dark' : 'light'}`;
+          sq.setAttribute('role', 'gridcell');
+
+          if (state.lastMove && (
+            (state.lastMove.from[0] === r && state.lastMove.from[1] === c) ||
+            (state.lastMove.to[0] === r && state.lastMove.to[1] === c)
+          )) sq.classList.add('last-move');
+
+          const moveHere = legalMoves.find(m => m.to[0] === r && m.to[1] === c);
+          if (moveHere) sq.classList.add(moveHere.capture ? 'valid-capture' : 'valid-move');
+
+          const piece = state.board[r][c];
+          if (piece) {
+            const pEl = document.createElement('div');
+            pEl.className = 'piece';
+            if (piece.king) pEl.classList.add('king');
+            if (piece.player === state.turn && forcedSet.has(`${r},${c}`)) pEl.classList.add('forced');
+            if (state.selected && state.selected[0] === r && state.selected[1] === c) pEl.classList.add('selected');
+
+            const themeKey = piece.player === 1 ? themes.p1 : themes.p2;
+            pEl.innerHTML = (PIECE_THEMES[themeKey] || PIECE_THEMES.morocco).svg;
+
+            if (piece.king) {
+              const crown = document.createElement('div');
+              crown.className = 'crown';
+              crown.textContent = '♔';
+              pEl.appendChild(crown);
+            }
+            sq.appendChild(pEl);
+          }
+
+          sq.addEventListener('click', () => onSquareClick(r, c));
+          boardEl.appendChild(sq);
+        }
+      }
+
+      document.getElementById('btn-undo').disabled = state.history.length === 0;
+    }
+
+    function renderAll() { renderScoreboard(); renderBoard(); }
+
+    function adjustScore(player, delta) {
+      const key = player === 1 ? 'p1' : 'p2';
+      scores[key] = Math.max(0, scores[key] + delta);
+      saveScores(scores);
+      renderScoreboard();
+      broadcastSync();
+    }
+
+    function initFlagPickers() {
+      const sel1 = document.getElementById('flag-p1');
+      const sel2 = document.getElementById('flag-p2');
+      sel1.value = themes.p1;
+      sel2.value = themes.p2;
+
+      const onChange = (changed) => {
+        let p1 = sel1.value, p2 = sel2.value;
+        if (p1 === p2) {
+          const keys = Object.keys(PIECE_THEMES);
+          const fallback = keys.find(k => k !== (changed === 'p1' ? p1 : p2)) || 'morocco';
+          if (changed === 'p1') { p2 = fallback; sel2.value = p2; }
+          else { p1 = fallback; sel1.value = p1; }
+        }
+        themes = { p1, p2 };
+        savePieceThemes(themes);
+        renderAll();
+        broadcastSync();
+      };
+
+      sel1.addEventListener('change', () => onChange('p1'));
+      sel2.addEventListener('change', () => onChange('p2'));
+    }
+
+    if (channel) {
+      channel.onmessage = (ev) => {
+        const data = ev.data;
+        if (!data || typeof data.revision !== 'number' || data.revision <= revision) return;
+        revision = data.revision;
+        if (data.themes) {
+          themes = data.themes;
+          savePieceThemes(themes);
+          document.getElementById('flag-p1').value = themes.p1;
+          document.getElementById('flag-p2').value = themes.p2;
+        }
+        if (data.scores) {
+          scores = data.scores;
+          saveScores(scores);
+        }
+        if (data.state) {
+          state = {
+            ...state,
+            board: data.state.board,
+            turn: data.state.turn,
+            lockedPiece: data.state.lockedPiece,
+            lastMove: data.state.lastMove,
+            gameOver: data.state.gameOver,
+            selected: null
+          };
+        }
+        renderAll();
+      };
+    }
+
+    document.getElementById('btn-copy-link').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        document.getElementById('room-badge').textContent = `تم نسخ الغرفة ${roomId}`;
+      } catch {
+        document.getElementById('room-badge').textContent = `الغرفة: ${roomId}`;
+      }
+    });
+
+    document.getElementById('p1-plus').addEventListener('click', () => adjustScore(1, 1));
+    document.getElementById('p1-minus').addEventListener('click', () => adjustScore(1, -1));
+    document.getElementById('p2-plus').addEventListener('click', () => adjustScore(2, 1));
+    document.getElementById('p2-minus').addEventListener('click', () => adjustScore(2, -1));
+
+    document.getElementById('btn-reset-scores').addEventListener('click', () => {
+      scores = { p1: 0, p2: 0 };
+      saveScores(scores);
+      renderScoreboard();
+      broadcastSync();
+    });
+
+    document.getElementById('btn-restart').addEventListener('click', () => {
+      state = { board: createInitialBoard(), turn: 1, selected: null, lockedPiece: null, lastMove: null, history: [], gameOver: false };
+      persistSnapshot();
+      renderAll();
+    });
+
+    document.getElementById('btn-undo').addEventListener('click', () => {
+      const prev = state.history.pop();
+      if (!prev) return;
+      state.board = prev.board;
+      state.turn = prev.turn;
+      state.lockedPiece = prev.lockedPiece;
+      state.lastMove = prev.lastMove || null;
+      state.gameOver = prev.gameOver;
+      state.selected = null;
+      persistSnapshot();
+      renderAll();
+    });
+
+    document.getElementById('btn-sound').addEventListener('click', (e) => {
+      soundEnabled = !soundEnabled;
+      e.currentTarget.textContent = `الصوت: ${soundEnabled ? 'تشغيل' : 'إيقاف'}`;
+    });
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    document.getElementById('room-badge').textContent = `غرفة: ${roomId}`;
+    restoreSnapshot();
+    initFlagPickers();
+    renderAll();
+  </script>
+</body>
+</html>
+
+{
+  "name": "دامة 8×8 — أعلام ورموز",
+  "short_name": "دامة 8×8",
+  "description": "لعبة دامة 8×8 ثنائية بأكل إجباري بدون نفخ، مع شعارات المغرب والجزائر ورمز الأمازيغ.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#1e293b",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
+
+const CACHE_NAME = 'dama-8x8-clean-v1';
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './icon.png'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+  event.respondWith(
+    caches.match(event.request).then((cached) => cached || fetch(event.request))
+  );
+});
