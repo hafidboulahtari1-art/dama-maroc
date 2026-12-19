@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>دامة 8×8 — أعلام ورموز</title>
+  <title>دامة 8×8</title>
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#1e293b" />
   <meta name="mobile-web-app-capable" content="yes" />
@@ -34,156 +34,138 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 12px;
-      gap: 10px;
+      justify-content: center;
+      padding: 10px;
+      gap: 8px;
     }
 
-    header {
-      width: 100%;
-      max-width: 680px;
+    .stage {
+      width: min(95vw, 540px);
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .top-bar {
+      width: 100%;
+      display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+    }
+
+    .status-chip {
       background: var(--panel);
-      padding: 10px 14px;
-      border-radius: 14px;
-      border: 1px solid rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
     }
 
-    .brand { display: flex; align-items: center; gap: 10px; }
-
-    .brand-logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 50%;
-      border: 2px solid var(--accent);
-      object-fit: cover;
-      background: #090d16;
-      flex-shrink: 0;
-    }
-
-    h1 { margin: 0; font-size: 1rem; font-weight: 700; }
-
-    .controls { display: flex; gap: 6px; flex-wrap: wrap; }
-
-    button, select {
+    .settings-btn {
       background: var(--panel-2);
       color: var(--text);
-      border: 1px solid rgba(255,255,255,0.14);
+      border: 1px solid rgba(255,255,255,0.16);
       border-radius: 10px;
-      padding: 7px 11px;
+      padding: 7px 14px;
       font-size: 0.86rem;
+      font-weight: 700;
       cursor: pointer;
       font-family: inherit;
     }
 
-    button:hover:not(:disabled), select:hover { filter: brightness(1.08); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .settings-btn:hover { filter: brightness(1.08); }
 
-    .toolbar {
-      width: 100%;
-      max-width: 680px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      align-items: center;
-      gap: 10px 16px;
-      background: rgba(30, 41, 59, 0.85);
-      padding: 9px 12px;
-      border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.08);
-      font-size: 0.88rem;
-    }
-
-    .picker-group { display: flex; align-items: center; gap: 6px; }
-
-    .scoreboard {
-      width: 100%;
-      max-width: 680px;
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      gap: 8px;
-      align-items: center;
-    }
-
-    @media (max-width: 600px) {
-      .scoreboard { grid-template-columns: 1fr; }
-    }
-
-    .player-card {
+    .player-slot {
+      width: min(100%, 430px);
       background: var(--panel);
       border: 2px solid transparent;
-      border-radius: 12px;
-      padding: 8px 10px;
-      display: flex;
+      border-radius: 14px;
+      padding: 7px 10px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       transition: border-color 0.2s, transform 0.2s;
     }
 
-    .player-card.active {
+    .player-slot.active {
       border-color: var(--accent);
       transform: translateY(-1px);
     }
 
-    .player-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .flag-picker-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
 
     .mini-token {
       width: 30px;
       height: 30px;
       border-radius: 50%;
       overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.4);
       flex-shrink: 0;
-      border: 2px solid rgba(255,255,255,0.35);
     }
 
     .mini-token svg { width: 100%; height: 100%; display: block; }
 
-    .player-meta { line-height: 1.25; }
-    .player-name { font-weight: 700; font-size: 0.88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .player-count { color: var(--muted); font-size: 0.76rem; }
-
-    .score-box { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
-
-    .score-val {
-      min-width: 24px;
-      text-align: center;
-      font-weight: 800;
-      font-size: 0.98rem;
-      color: var(--accent);
+    .flag-select {
+      width: 74px;
+      padding: 4px 6px;
+      font-size: 0.76rem;
+      border-radius: 8px;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.16);
+      font-family: inherit;
+      cursor: pointer;
     }
 
-    .mini-btn {
-      width: 28px;
-      height: 28px;
-      padding: 0;
-      border-radius: 8px;
+    .player-info {
+      text-align: center;
+      line-height: 1.2;
+      min-width: 0;
+    }
+
+    .player-title {
+      font-weight: 700;
+      font-size: 0.88rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-pieces {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .auto-score {
+      min-width: 40px;
+      height: 32px;
+      padding: 0 10px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: var(--accent);
       font-weight: 800;
-      font-size: 0.95rem;
-      line-height: 1;
+      font-size: 1rem;
       display: inline-flex;
       align-items: center;
       justify-content: center;
     }
 
-    .status-pill {
-      background: var(--panel);
-      border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 999px;
-      padding: 6px 12px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      color: var(--accent);
-      text-align: center;
-    }
-
     .board-wrap {
-      width: min(94vw, 560px);
+      width: 100%;
       aspect-ratio: 1 / 1;
-      padding: 10px;
+      padding: 9px;
       background: #2b180b;
       border-radius: 18px;
       box-shadow: 0 18px 40px rgba(0,0,0,0.45);
@@ -212,14 +194,14 @@
     .sq.light { background: var(--light-sq); }
     .sq.dark { background: var(--dark-sq); }
 
-    .sq.last-move { box-shadow: inset 0 0 0 3px rgba(245, 158, 11, 0.72); }
+    .sq.last-move { box-shadow: inset 0 0 0 3px rgba(245, 158, 11, 0.75); }
 
     .sq.valid-move::after {
       content: "";
       width: 30%;
       height: 30%;
       border-radius: 50%;
-      background: rgba(34, 197, 94, 0.8);
+      background: rgba(34, 197, 94, 0.85);
       box-shadow: 0 0 0 3px rgba(255,255,255,0.45);
     }
 
@@ -277,90 +259,122 @@
       to { transform: scale(1.05); }
     }
 
-    .note {
-      max-width: 680px;
-      color: var(--muted);
-      font-size: 0.82rem;
-      text-align: center;
-      line-height: 1.5;
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
     }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: min(92vw, 360px);
+      background: var(--panel);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.55);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .modal-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 10px;
+      padding: 9px 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .modal-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .modal-btn.full { grid-column: 1 / -1; }
+    .modal-note { font-size: 0.78rem; color: var(--muted); text-align: center; min-height: 18px; }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">
-      <img class="brand-logo" src="./icon.png" alt="شعار دامة 8×8" onerror="this.style.display='none'" />
-      <h1>دامة 8×8 — ثنائي (أكل إجباري • بدون نفخ)</h1>
-    </div>
-    <div class="controls">
-      <button id="btn-undo" type="button" disabled>تراجع</button>
-      <button id="btn-reset-scores" type="button">تصفير النتيجة</button>
-      <button id="btn-sound" type="button">الصوت: تشغيل</button>
-      <button id="btn-restart" type="button">مباراة جديدة</button>
-    </div>
-  </header>
-
-  <div class="toolbar" aria-label="إعدادات الشعارات والمزامنة">
-    <div class="picker-group">
-      <strong>اللاعب 1 (أسفل):</strong>
-      <select id="flag-p1" aria-label="اختر شعار اللاعب 1">
-        <option value="morocco">المغرب</option>
-        <option value="algeria">الجزائر</option>
-        <option value="amazigh">رمز الأمازيغ</option>
-      </select>
-    </div>
-    <div class="picker-group">
-      <strong>اللاعب 2 (أعلى):</strong>
-      <select id="flag-p2" aria-label="اختر شعار اللاعب 2">
-        <option value="algeria">الجزائر</option>
-        <option value="morocco">المغرب</option>
-        <option value="amazigh">رمز الأمازيغ</option>
-      </select>
-    </div>
-    <button id="btn-copy-link" type="button">نسخ رابط الغرفة</button>
-    <span id="room-badge" style="color:var(--muted);font-size:0.8rem;"></span>
-  </div>
-
-  <div class="scoreboard">
-    <div id="card-1" class="player-card active">
-      <div class="player-left">
-        <div id="mini-1" class="mini-token"></div>
-        <div class="player-meta">
-          <div id="name-1" class="player-name">اللاعب 1</div>
-          <div id="count-1" class="player-count">القطع: 12</div>
-        </div>
-      </div>
-      <div class="score-box">
-        <button id="p1-minus" class="mini-btn" type="button" aria-label="إنقاص نتيجة اللاعب 1">−</button>
-        <span id="score-1" class="score-val">0</span>
-        <button id="p1-plus" class="mini-btn" type="button" aria-label="زيادة نتيجة اللاعب 1">+</button>
-      </div>
+  <div class="stage">
+    <div class="top-bar">
+      <div id="status" class="status-chip">دور اللاعب 1</div>
+      <button id="btn-settings" class="settings-btn" type="button">الإعدادات</button>
     </div>
 
-    <div id="status" class="status-pill">دور اللاعب 1</div>
-
-    <div id="card-2" class="player-card">
-      <div class="player-left">
+    <!-- اللاعب 2 في وسط أعلى الرقعة -->
+    <div id="slot-2" class="player-slot">
+      <div class="flag-picker-wrap">
         <div id="mini-2" class="mini-token"></div>
-        <div class="player-meta">
-          <div id="name-2" class="player-name">اللاعب 2</div>
-          <div id="count-2" class="player-count">القطع: 12</div>
-        </div>
+        <select id="flag-p2" class="flag-select" aria-label="رمز اللاعب 2">
+          <option value="algeria">الجزائر</option>
+          <option value="morocco">المغرب</option>
+          <option value="amazigh">الأمازيغ</option>
+        </select>
       </div>
-      <div class="score-box">
-        <button id="p2-minus" class="mini-btn" type="button" aria-label="إنقاص نتيجة اللاعب 2">−</button>
-        <span id="score-2" class="score-val">0</span>
-        <button id="p2-plus" class="mini-btn" type="button" aria-label="زيادة نتيجة اللاعب 2">+</button>
+      <div class="player-info">
+        <div id="name-2" class="player-title">اللاعب 2</div>
+        <div id="count-2" class="player-pieces">12 قطعة</div>
       </div>
+      <div id="score-2" class="auto-score" title="النتيجة التلقائية">0</div>
+    </div>
+
+    <div class="board-wrap">
+      <div id="board" class="board" role="grid" aria-label="رقعة الدامة"></div>
+    </div>
+
+    <!-- اللاعب 1 في وسط أسفل الرقعة -->
+    <div id="slot-1" class="player-slot active">
+      <div class="flag-picker-wrap">
+        <div id="mini-1" class="mini-token"></div>
+        <select id="flag-p1" class="flag-select" aria-label="رمز اللاعب 1">
+          <option value="morocco">المغرب</option>
+          <option value="algeria">الجزائر</option>
+          <option value="amazigh">الأمازيغ</option>
+        </select>
+      </div>
+      <div class="player-info">
+        <div id="name-1" class="player-title">اللاعب 1</div>
+        <div id="count-1" class="player-pieces">12 قطعة</div>
+      </div>
+      <div id="score-1" class="auto-score" title="النتيجة التلقائية">0</div>
     </div>
   </div>
 
-  <div class="board-wrap">
-    <div id="board" class="board" role="grid" aria-label="رقعة الدامة"></div>
-  </div>
-
-  <div class="note">
-    البيدق العادي يتحرك ويأكل للأمام فقط • الملك يتحرك ويأكل قطرياً في جميع الاتجاهات • الأكل الإجباري مفعل مع إكمال السلسلة • حفظ تلقائي للنتيجة والرقعة.
+  <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="الإعدادات">
+    <div class="modal">
+      <div class="modal-header">
+        <span>الإعدادات</span>
+        <button id="btn-close-settings" class="modal-btn" type="button" style="padding:4px 10px;">✕</button>
+      </div>
+      <div class="modal-actions">
+        <button id="btn-undo" class="modal-btn" type="button" disabled>تراجع</button>
+        <button id="btn-restart" class="modal-btn" type="button">مباراة جديدة</button>
+        <button id="btn-sound" class="modal-btn" type="button">الصوت: تشغيل</button>
+        <button id="btn-reset-scores" class="modal-btn" type="button">تصفير النتيجة</button>
+        <button id="btn-copy-link" class="modal-btn full" type="button">نسخ رابط الغرفة</button>
+      </div>
+      <div id="room-note" class="modal-note"></div>
+    </div>
   </div>
 
   <script>
@@ -382,7 +396,7 @@
         </svg>`
       },
       amazigh: {
-        label: 'رمز الأمازيغ',
+        label: 'الأمازيغ',
         svg: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
           <rect width="100" height="33.34" y="0" fill="#0072ce"/>
           <rect width="100" height="33.34" y="33.33" fill="#00853f"/>
@@ -482,7 +496,8 @@
       lockedPiece: null,
       lastMove: null,
       history: [],
-      gameOver: false
+      gameOver: false,
+      scoredWinner: null
     };
 
     function broadcastSync() {
@@ -496,7 +511,8 @@
           turn: state.turn,
           lockedPiece: state.lockedPiece,
           lastMove: state.lastMove,
-          gameOver: state.gameOver
+          gameOver: state.gameOver,
+          scoredWinner: state.scoredWinner
         }
       });
     }
@@ -512,7 +528,8 @@
             lockedPiece: state.lockedPiece,
             lastMove: state.lastMove,
             history: state.history.slice(-25),
-            gameOver: state.gameOver
+            gameOver: state.gameOver,
+            scoredWinner: state.scoredWinner
           }
         }));
       } catch {}
@@ -531,15 +548,13 @@
           lockedPiece: raw.state.lockedPiece || null,
           lastMove: raw.state.lastMove || null,
           history: Array.isArray(raw.state.history) ? raw.state.history : [],
-          gameOver: Boolean(raw.state.gameOver)
+          gameOver: Boolean(raw.state.gameOver),
+          scoredWinner: raw.state.scoredWinner === 1 || raw.state.scoredWinner === 2 ? raw.state.scoredWinner : null
         };
       } catch {}
     }
 
-    function cloneBoard(b) {
-      return b.map(row => row.map(cell => (cell ? { ...cell } : null)));
-    }
-
+    function cloneBoard(b) { return b.map(row => row.map(cell => (cell ? { ...cell } : null))); }
     function inBounds(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
 
     function getCapturesForPiece(board, r, c) {
@@ -641,7 +656,8 @@
         turn: state.turn,
         lockedPiece: state.lockedPiece ? [...state.lockedPiece] : null,
         lastMove: state.lastMove ? { from: [...state.lastMove.from], to: [...state.lastMove.to] } : null,
-        gameOver: state.gameOver
+        gameOver: state.gameOver,
+        scoredWinner: state.scoredWinner
       });
 
       const [fr, fc] = move.from, [tr, tc] = move.to;
@@ -674,11 +690,20 @@
 
       state.lockedPiece = null;
       state.selected = null;
-      state.turn = state.turn === 1 ? 2 : 1;
+      const finishedPlayer = state.turn;
+      const opp = finishedPlayer === 1 ? 2 : 1;
+      state.turn = opp;
       playTone(promoted ? 880 : captured ? 540 : 380, 0.1);
 
-      const opp = state.turn;
-      if (countPieces(state.board, opp) === 0 || !hasAnyLegalMove(state.board, opp)) state.gameOver = true;
+      if (countPieces(state.board, opp) === 0 || !hasAnyLegalMove(state.board, opp)) {
+        state.gameOver = true;
+        if (state.scoredWinner === null) {
+          state.scoredWinner = finishedPlayer;
+          if (finishedPlayer === 1) scores.p1 += 1;
+          else scores.p2 += 1;
+          saveScores(scores);
+        }
+      }
 
       persistSnapshot();
       renderAll();
@@ -698,31 +723,30 @@
       }
     }
 
-    function renderScoreboard() {
+    function renderPlayersAndStatus() {
       const p1 = PIECE_THEMES[themes.p1] || PIECE_THEMES.morocco;
       const p2 = PIECE_THEMES[themes.p2] || PIECE_THEMES.algeria;
 
       document.getElementById('mini-1').innerHTML = p1.svg;
       document.getElementById('mini-2').innerHTML = p2.svg;
-      document.getElementById('name-1').textContent = `لاعب 1 (${p1.label})`;
-      document.getElementById('name-2').textContent = `لاعب 2 (${p2.label})`;
-      document.getElementById('count-1').textContent = `القطع: ${countPieces(state.board, 1)}`;
-      document.getElementById('count-2').textContent = `القطع: ${countPieces(state.board, 2)}`;
+      document.getElementById('name-1').textContent = `اللاعب 1`;
+      document.getElementById('name-2').textContent = `اللاعب 2`;
+      document.getElementById('count-1').textContent = `${countPieces(state.board, 1)} قطعة`;
+      document.getElementById('count-2').textContent = `${countPieces(state.board, 2)} قطعة`;
       document.getElementById('score-1').textContent = scores.p1;
       document.getElementById('score-2').textContent = scores.p2;
 
-      document.getElementById('card-1').classList.toggle('active', state.turn === 1 && !state.gameOver);
-      document.getElementById('card-2').classList.toggle('active', state.turn === 2 && !state.gameOver);
+      document.getElementById('slot-1').classList.toggle('active', state.turn === 1 && !state.gameOver);
+      document.getElementById('slot-2').classList.toggle('active', state.turn === 2 && !state.gameOver);
 
       const statusEl = document.getElementById('status');
       if (state.gameOver) {
-        const winner = state.turn === 1 ? 2 : 1;
-        statusEl.textContent = `فاز اللاعب ${winner} (${winner === 1 ? p1.label : p2.label})!`;
+        const winner = state.scoredWinner || (state.turn === 1 ? 2 : 1);
+        statusEl.textContent = `فاز اللاعب ${winner}`;
       } else if (state.lockedPiece) {
-        statusEl.textContent = `أكمل السلسلة (لاعب ${state.turn})`;
+        statusEl.textContent = `إكمال أكل — لاعب ${state.turn}`;
       } else {
-        const mandatory = getMandatoryCaptures(state.board, state.turn, null);
-        statusEl.textContent = mandatory.length > 0 ? `أكل إجباري — لاعب ${state.turn}` : `دور اللاعب ${state.turn}`;
+        statusEl.textContent = `دور اللاعب ${state.turn}`;
       }
     }
 
@@ -776,15 +800,7 @@
       document.getElementById('btn-undo').disabled = state.history.length === 0;
     }
 
-    function renderAll() { renderScoreboard(); renderBoard(); }
-
-    function adjustScore(player, delta) {
-      const key = player === 1 ? 'p1' : 'p2';
-      scores[key] = Math.max(0, scores[key] + delta);
-      saveScores(scores);
-      renderScoreboard();
-      broadcastSync();
-    }
+    function renderAll() { renderPlayersAndStatus(); renderBoard(); }
 
     function initFlagPickers() {
       const sel1 = document.getElementById('flag-p1');
@@ -833,6 +849,7 @@
             lockedPiece: data.state.lockedPiece,
             lastMove: data.state.lastMove,
             gameOver: data.state.gameOver,
+            scoredWinner: data.state.scoredWinner ?? null,
             selected: null
           };
         }
@@ -840,31 +857,35 @@
       };
     }
 
+    const modal = document.getElementById('settings-modal');
+    document.getElementById('btn-settings').addEventListener('click', () => {
+      document.getElementById('room-note').textContent = `الغرفة: ${roomId}`;
+      modal.classList.add('open');
+    });
+    document.getElementById('btn-close-settings').addEventListener('click', () => modal.classList.remove('open'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+
     document.getElementById('btn-copy-link').addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(window.location.href);
-        document.getElementById('room-badge').textContent = `تم نسخ الغرفة ${roomId}`;
+        document.getElementById('room-note').textContent = `تم نسخ رابط الغرفة ${roomId}`;
       } catch {
-        document.getElementById('room-badge').textContent = `الغرفة: ${roomId}`;
+        document.getElementById('room-note').textContent = `الغرفة: ${roomId}`;
       }
     });
-
-    document.getElementById('p1-plus').addEventListener('click', () => adjustScore(1, 1));
-    document.getElementById('p1-minus').addEventListener('click', () => adjustScore(1, -1));
-    document.getElementById('p2-plus').addEventListener('click', () => adjustScore(2, 1));
-    document.getElementById('p2-minus').addEventListener('click', () => adjustScore(2, -1));
 
     document.getElementById('btn-reset-scores').addEventListener('click', () => {
       scores = { p1: 0, p2: 0 };
       saveScores(scores);
-      renderScoreboard();
+      renderPlayersAndStatus();
       broadcastSync();
     });
 
     document.getElementById('btn-restart').addEventListener('click', () => {
-      state = { board: createInitialBoard(), turn: 1, selected: null, lockedPiece: null, lastMove: null, history: [], gameOver: false };
+      state = { board: createInitialBoard(), turn: 1, selected: null, lockedPiece: null, lastMove: null, history: [], gameOver: false, scoredWinner: null };
       persistSnapshot();
       renderAll();
+      modal.classList.remove('open');
     });
 
     document.getElementById('btn-undo').addEventListener('click', () => {
@@ -875,6 +896,7 @@
       state.lockedPiece = prev.lockedPiece;
       state.lastMove = prev.lastMove || null;
       state.gameOver = prev.gameOver;
+      state.scoredWinner = prev.scoredWinner ?? null;
       state.selected = null;
       persistSnapshot();
       renderAll();
@@ -891,7 +913,6 @@
       });
     }
 
-    document.getElementById('room-badge').textContent = `غرفة: ${roomId}`;
     restoreSnapshot();
     initFlagPickers();
     renderAll();
